@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
-class Profile extends Model {
+class profile_old extends Model {
 
     protected $table="profile";
 
