@@ -1,6 +1,15 @@
 @extends('layouts.master')
 
 @section('main-content')
+<style>
+    .mobile-input-group { display: flex; }
+    .mobile-input-group .mobile-country-prepend { flex: 0 0 auto; width: 120px; max-width: 120px; }
+    .mobile-input-group .mobile-country-prepend select,
+    .mobile-input-group .mobile-country-prepend .form-control,
+    .mobile-input-group .mobile-country-prepend .bootstrap-select,
+    .mobile-input-group .mobile-country-prepend .dropdown-toggle { width: 100% !important; max-width: 120px !important; min-width: 0 !important; }
+    .mobile-input-group .mobile-number-input { flex: 1 1 auto; min-width: 0; }
+</style>
 <section class="slice-lg has-bg-cover bg-size-cover" style="background-image: url(images/registration-banner.jpg); background-position: bottom bottom;">
     <span class="mask mask-dark--style-2"></span>
     <div class="container">
@@ -50,8 +59,23 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label font_light">WhatsApp/Mobile Number</label><br />
-                                        <input type="text" class="form-control form-control-sm" name="mobile" required="required" minlength="10" pattern="[0-9]+" value="{{ old('mobile') }}" />
-                                        <small id="mobile-help" class="form-text font_light">You must provide a valid WhatsApp number. Your account will be deactivated otherwise. Number should start with country code (92 for Pakistan for example), no leading zeroes, and no spaces and dashes. Example: 923331234567</small>
+                                        <div class="input-group mobile-input-group">
+                                            <div class="input-group-prepend mobile-country-prepend">
+                                                <select name="mobile_country_code" class="form-control form-control-sm selectpicker" data-live-search="true">
+                                                    <option value="92" @if (old('mobile_country_code', '92') == '92') selected="selected" @endif>+92 (Pakistan)</option>
+                                                    <option value="91" @if (old('mobile_country_code') == '91') selected="selected" @endif>+91 (India)</option>
+                                                    <option value="971" @if (old('mobile_country_code') == '971') selected="selected" @endif>+971 (UAE)</option>
+                                                    <option value="966" @if (old('mobile_country_code') == '966') selected="selected" @endif>+966 (Saudi Arabia)</option>
+                                                    <option value="44" @if (old('mobile_country_code') == '44') selected="selected" @endif>+44 (UK)</option>
+                                                    <option value="1" @if (old('mobile_country_code') == '1') selected="selected" @endif>+1 (USA/Canada)</option>
+                                                </select>
+                                            </div>
+                                            <input type="text" class="form-control form-control-sm mobile-number-input" name="mobile" required="required" minlength="7" pattern="[0-9]+" value="{{ old('mobile') }}" placeholder="3331234567" />
+                                        </div>
+                                        <small id="mobile-help" class="form-text font_light">
+                                            Select your country code and enter a valid WhatsApp number without leading zero, spaces or dashes.
+                                            Example: Country code 92 and number 3331234567 will be saved as 923331234567.
+                                        </small>
                                     </div>
                                 </div>
                                 <div class="col-md-6">

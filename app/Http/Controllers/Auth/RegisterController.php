@@ -115,12 +115,19 @@ class RegisterController extends Controller
 
         if (empty($existing) || $existing->count()==0) {
 
-            if (!$this->validPhoneNumber($request->mobile)) {
-                Session::flash('message', 'danger|You must provide a valid WhatsApp number. Your account will be deactivated otherwise. Number should start with country code (92 for Pakistan for example), no leading zeroes, and no spaces and dashes. Example: 923331234567');
+            // Combine selected country code and local number, then validate
+            $rawMobile = ($request->mobile_country_code ?? '') . $request->mobile;
+            $normalizedInput = preg_replace('/\D+/', '', $rawMobile);
+
+            if (!$this->validPhoneNumber($normalizedInput)) {
+                Session::flash('message', 'danger|You must provide a valid WhatsApp number. Select your country code and enter the number without leading zero, spaces or dashes. Example: 92 (code) + 3331234567 (number) will be saved as 923331234567.');
                 return redirect()->route('register')->withInput();
             }
 
-            event(new Registered($user = $this->create($request->all())));
+            $data = $request->all();
+            $data['mobile'] = $normalizedInput;
+
+            event(new Registered($user = $this->create($data)));
             Session::flash('message','success|A verification email has been sent to the email address. Please verify email for account activation. Check spam/junk folder if not found.');
             Log::info("New user registered (Name: " . $user->first_name . " " . $user->last_name . ", Email: " . $user->email . ")");
 
