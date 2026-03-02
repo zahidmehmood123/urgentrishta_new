@@ -407,11 +407,11 @@ class APIController extends Controller {
         $where = "`u`.`gender`='".$gender."'";
         $having = "";
 
-        // Restrict results to users in same or lower admin package tier (server-side; do not use client package).
+        // Restrict results by package tier (admin users can search all profiles without filter).
         $visiblePackageDataids = $user->getVisiblePackageDataidsForSearch();
         if (empty($visiblePackageDataids)) {
             $where = $where . " and 1=0";
-        } else {
+        } elseif (!$user->isAdmin()) {
             $quoted = array_map(function ($d) {
                 return "'" . addslashes($d) . "'";
             }, $visiblePackageDataids);

@@ -300,6 +300,238 @@ button:focus{
 
 
 
+    
+      .online-service .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .online-service .card {
+        background: #fff;
+        border-radius: 16px;  
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.06); 
+      }
+      .online-service .card-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #fff;
+        padding: 1.5rem 1.75rem;
+      }
+      .online-service .card-header h5 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .online-service .search-wrap {
+        padding: 1.25rem 1.75rem;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+      }
+      .online-service .search-box {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .online-service .search-box:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+      .online-service .search-box svg {
+        flex-shrink: 0;
+        color: #64748b;
+      }
+      .online-service .search-box input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: #0f172a;
+      }
+      .online-service .search-box input::placeholder {
+        color: #94a3b8;
+      }
+      .online-service .contentWrap {
+        padding: 1.75rem 1.75rem 1.5rem;
+        color: #334155;
+        font-size: 0.9375rem;
+        line-height: 1.7;
+        text-align: left !important;
+      }
+      .online-service .contentWrap .lead {
+        color: #475569;
+        margin-bottom: 1rem;
+      }
+      .online-service .contentWrap h6 {
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 1.25rem 0 0.5rem;
+      }
+      .online-service .contentWrap ul {
+        margin: 0.5rem 0 0 1.25rem;
+        padding: 0;
+        list-style: none;
+      }
+      .online-service .contentWrap ul li {
+        position: relative;
+        padding-left: 1.25rem !important;
+        /* margin-bottom: 0.5rem !important; */
+        padding-top: 0 !important;
+    text-align: left !important;
+    color: #0000009c !important;
+      }
+      .online-service .contentWrap ul li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.5rem;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #3b82f6;
+      }
+      .online-service .contentWrap .note {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        padding: 0.875rem 1rem;
+        margin: 1rem 0;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.9rem;
+        color: #92400e;
+      }
+      .online-service .contentWrap .highlights {
+        margin-top: 1rem;
+      }
+      .online-service .read-more-wrap {
+        margin-top: 1.25rem;
+        text-align: center;
+      }
+      .online-service .read-more-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: black !important;
+        background: #00000008;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-family: inherit;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .online-service .read-more-btn:hover {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+      .online-service .read-more-btn .chevron {
+        transition: transform 0.25s ease;
+      }
+      .online-service .content-full {
+        display: none;
+      }
+      .online-service .content-full.is-open {
+        display: block;
+      }
+      .online-service p.lead.content-preview{
+        color: black !important;
+      }
+      .online-service .content-preview {
+        display: block;
+      }
+      .online-service .content-preview.is-hidden {
+        display: block;
+      }
+      .online-service .card + .card {
+        margin-top: 2rem;
+      }
+      .online-service .personalized-card .card-header {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      }
+      .online-service .personalized-card .contentWrap li::before {
+        background: #7c3aed;
+      }
+      .online-service .personalized-card .read-more-btn {
+        color: #7c3aed;
+      }
+      .online-service .personalized-card .read-more-btn:hover {
+        background: #f5f3ff;
+        color: #6d28d9;
+      }
+      .online-service .personalized-card .search-box:focus-within {
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+      }
+      .online-service .contentWrap .quote {
+        font-style: italic;
+        color: #64748b;
+        margin: 0.75rem 0;
+        padding-left: 1rem;
+        border-left: 3px solid #e2e8f0;
+      }
+      .online-service .contentWrap .payment-box {
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        color: #334155;
+      }
+      .online-service .contentWrap .payment-box strong {
+        color: #0f172a;
+      }
+      .online-service .contentWrap .check {
+        color: #059669;
+        margin-right: 0.35rem;
+      }
+      p.content-preview,
+      .contentWrap p {
+    color: #0000009c !important;
+}
+.paymantBox-details {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-width: 100%;
+    justify-content: space-between;
+}
+.paymantBox-details .payment-box {
+    max-width: 100%;
+    width: 48%;
+}
+
+@media (max-width: 567px) { 
+    .paymantBox-details .payment-box {
+        width: 100%;
+    }
+    .paymantBox-details {
+        flex-direction: column; 
+    width: 100%; 
+    gap: 0;
+    max-width: 100%; 
+    margin-bottom: 0 !IMPORTANT;
+}
+}
+
+
+
+
 
      
 </style>
@@ -346,8 +578,97 @@ button:focus{
         <div class="package-section-online">
         <div class="row justify-content-center">
             <div class="col-12 text-center mb-3">
-                <h2 class="heading heading-3 strong-600 col-black package-section-title">Online Packages</h2>
-                <p class="package-section-desc">Pay online and get search access for a set duration. Choose how long you want to search Soul Mates (weekly, 1 month, 3 months, or 6 months).</p>
+                
+<div class="online-service">
+      <div class="container">
+        <div class="card">
+          <div class="contentWrap">
+          <h2 class="heading heading-3 strong-600 col-black package-section-title text-left mb-4">Online Services: Take Control of Your Journey</h2>
+            <p class=" content-preview" id="preview">
+              Our Online Service is a self-managed platform designed for those
+              who prefer to explore and connect at their own pace. This
+              automated service empowers you to find your perfect match using
+              our advanced search tools.
+            </p>
+
+            <div class="content-full" id="fullContent">
+              <h6>How it Works:</h6>
+              <ul>
+                <li>
+                  <strong>Self-Exploration:</strong> Upon account activation,
+                  you gain full access to our extensive database. You can search
+                  for profiles based on your specific preferences (Education,
+                  Cast, City, etc.) by yourself.
+                </li>
+                <li>
+                  <strong>Direct Interaction:</strong> You can send 'Interests'
+                  to profiles that catch your eye. Once your interest is
+                  accepted, you can initiate direct communication with the other
+                  party.
+                </li>
+                <li>
+                  <strong>Tiered Access:</strong> Your search and
+                  interest-sending limits are defined by your chosen
+                  Subscription Package.
+                </li>
+                <li>
+                  <strong>Premium Profiles:</strong> Access to our most elite
+                  and verified premium profiles is exclusively reserved for our
+                  top-tier package holders.
+                </li>
+              </ul>
+
+              <h6>Important Note:</h6>
+              <div class="note">
+                Please Note: This is a DIY (Do-It-Yourself) service. Our
+                dedicated matchmaking team does not personally suggest or find
+                matches for you in this plan. From profile signup to final
+                contact, you have the freedom and responsibility to manage your
+                own search journey.
+              </div>
+
+              <h6>Key Highlights for Your Website:</h6>
+              <ul class="highlights">
+                <li>
+                  <strong>Full Privacy Control:</strong> Manage who sees your
+                  profile.
+                </li>
+                <li>
+                  <strong>Instant Connectivity:</strong> No middleman; connect
+                  as soon as there is mutual interest.
+                </li>
+                <li>
+                  <strong>Flexible Packages:</strong> Choose a plan that fits
+                  your search frequency.
+                </li>
+              </ul>
+            </div>
+
+            <div class="read-more-wrap">
+              <button
+                type="button"
+                class="read-more-btn"
+                id="toggleBtn"
+                aria-expanded="false"
+              >
+                <span class="btn-text">Read more</span>
+                <svg
+                  class="chevron"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div> 
+      </div>
+</div>
             </div>
         </div>
         @if(!$standardPackages->isEmpty())
@@ -424,8 +745,153 @@ button:focus{
         <div class="package-section-admin">
         <div class="row justify-content-center">
             <div class="col-12 text-center mb-3">
-                <h2 class="heading heading-3 strong-600 col-black package-section-title">Premium / Admin-Assigned Packages</h2>
-                <p class="package-section-desc">Assigned by admin (e.g. Platinum, Diamond, Royal, Sovereign Matchmaking). These define which Soul Mate categories you can search. Contact admin to get a package assigned.</p>
+                
+                <!-- <p class="package-section-desc">Assigned by admin (e.g. Platinum, Diamond, Royal, Sovereign Matchmaking). These define which Soul Mate categories you can search. Contact admin to get a package assigned.</p> -->
+
+<div class="online-service">
+      <div class="container">
+        <!-- Personalized (Confidential) Service -->
+        <div class="card personalized-card">
+          <div class="contentWrap">
+          <h2 class="heading heading-3 strong-600 col-black package-section-title text-left mb-4">Personalized (Confidential) Service: Expert Matchmaking</h2>
+
+            <p class=" content-preview" id="preview2">
+              Our Personalized Service is a premium, high-touch experience
+              designed for those who value privacy, accuracy, and expert
+              guidance. Here, we don't just provide a platform; we provide a
+              Dedicated Matchmaking Partner.
+            </p>
+            <div class="content-full" id="fullContent2">
+              <h6>Our Exclusive Process</h6>
+              <ul>
+                <li>
+                  <strong>Complete Confidentiality:</strong> We handle your
+                  profile with the utmost discretion. Your information is never
+                  made public and is only shared with potential matches after
+                  your explicit approval.
+                </li>
+                <li>
+                  <strong>Profile Assessment:</strong> Upon receiving your
+                  details and requirements, our experts carefully review them.
+                  We believe in transparency—if we feel we can successfully find
+                  a match, we proceed; otherwise, we offer an immediate and
+                  respectful apology to save your time.
+                </li>
+                <li>
+                  <strong>Curated Matching:</strong> If a suitable match is
+                  available in our exclusive database, we guide you through
+                  every step, from introduction to family meetings.
+                </li>
+                <li>
+                  <strong>Tailored Plans:</strong> Our personalized service
+                  offers various premium plans, each designed to cater to your
+                  specific demands, lifestyle, and preferences.
+                </li>
+              </ul>
+              <h6>Why Choose This?</h6>
+              <p>
+                <strong>Maximum Results, Minimum Effort:</strong> This service
+                is ideal for busy professionals and elite families. We do the
+                manual searching, screening, and coordination so you can focus
+                on making the right decision.
+              </p>
+              <h6>Private &amp; Targeted Search</h6>
+              <div class="note">
+                We understand that many families prefer a discreet approach
+                without any public advertisement. You desire a match that aligns
+                perfectly with your values and mindset. To honor this, we offer
+                <strong>Special Executive Plans</strong> where our CEO
+                personally oversees the search based on your criteria. Our
+                expert team takes the time to deeply understand your specific
+                demands, ensuring we find a match that truly fits your family's
+                vision.
+              </div>
+              <p class="quote">
+                Great matches are not based on status or education—they are
+                built on understanding and compatibility.
+              </p>
+              <p>
+                Our experienced consultants take the time to speak with you,
+                understand your personality, and then share carefully selected
+                profiles that truly match your preferences.
+              </p>
+              <h6>Consultation Services Available</h6>
+              <p>
+                Senior marriage consultants are available for both office
+                appointments and scheduled call sessions.
+              </p>
+              <p class="note">
+                📌 Please note: Calls are only accepted with prior booking.
+              </p>
+              <h6>How Our Service Works</h6>
+              <ul>
+                <li>
+                  Our team can guide you through the entire process via an
+                  online or physical appointment.
+                </li>
+                <li>
+                  Once you book your appointment, our consultants will explain
+                  how our service works and assist you step by step.
+                </li>
+                <li>
+                  <span class="check">✅</span> After booking, our team will
+                  contact you directly within 24 to 48 hours.
+                </li>
+              </ul>
+              <p>
+                Book your consultation today and take the first step toward
+                finding the right match.
+              </p>
+              <h6>Video Session Booking</h6>
+              <p>
+                A video consultation session can be booked for
+                <strong>Rs. 2000</strong>. If you are genuinely interested,
+                please book a session to:
+              </p>
+              <ul>
+                <li>View suitable profiles</li>
+                <li>Communicate directly with compatible matches</li>
+              </ul>
+              <h6>Payment Details</h6>
+              <div class="paymantBox-details">
+              <div class="payment-box">
+                <strong>Bank Transfer</strong><br />
+                Account Title: Urgent Rishta<br />
+                Bank: UBL<br />
+                IBAN: PK98UNIL0109000343139629
+              </div>
+              <div class="payment-box">
+                <strong>Easypaisa / JazzCash</strong><br />
+                Mobile Number: 03040227000<br />
+                Account Name: Usman Zaheer
+              </div>
+              </div>
+            </div>
+            <div class="read-more-wrap">
+              <button
+                type="button"
+                class="read-more-btn"
+                id="toggleBtn2"
+                aria-expanded="false"
+              >
+                <span class="btn-text">Read more</span>
+                <svg
+                  class="chevron"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+                        </div>
             </div>
         </div>
         @if(!$premiumPackages->isEmpty())
@@ -682,7 +1148,32 @@ function closePopupOffline() {
                 swalAlert("info", "Select a Package", "Review packages available and contact Usman at 0304-0227000 for package activation.", null);
             });
         </script>
+        
     @endif
 @endauth
 
+
+
+
+<script>
+      (function () {
+        function setupToggle(btnId, fullId, previewId) {
+          var btn = document.getElementById(btnId);
+          var full = document.getElementById(fullId);
+          var preview = document.getElementById(previewId);
+          if (!btn || !full || !preview) return;
+          var btnText = btn.querySelector(".btn-text");
+          var chevron = btn.querySelector(".chevron");
+          btn.addEventListener("click", function () {
+            var isOpen = full.classList.toggle("is-open");
+            preview.classList.toggle("is-hidden", isOpen);
+            btn.setAttribute("aria-expanded", isOpen);
+            btnText.textContent = isOpen ? "Show less" : "Read more";
+            chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0)";
+          });
+        }
+        setupToggle("toggleBtn", "fullContent", "preview");
+        setupToggle("toggleBtn2", "fullContent2", "preview2");
+      })();
+    </script>
 @endsection

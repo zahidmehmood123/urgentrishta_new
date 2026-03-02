@@ -182,17 +182,22 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
-     * Search Soul Mates is allowed when EITHER is true (online and admin packages are independent):
-     * - User has an admin-assigned package (e.g. Platinum, Diamond, Royal, Sovereign Matchmaking) and it is active, OR
+     * Search Soul Mates is allowed when:
+     * - User is admin (can search all profiles without any package), OR
+     * - User has an admin-assigned package (e.g. Platinum, Diamond, Royal) and it is active, OR
      * - User has an active (subscribed and not expired) online package (days-based access).
      */
     public function canSearchSoulMates(): bool
     {
+        if ($this->isAdmin()) {
+            return true;
+        }
         return $this->hasActivePackage() || $this->hasActiveOnlinePackage();
     }
 
     /**
      * Returns package dataids that this user (as searcher) is allowed to see.
+     * - If user is admin: can see all profiles (all package tiers).
      * - If user has admin package: higher tier can see same + lower tiers; lower cannot see higher.
      * - If user has no admin package but has active online package: can see all package tiers.
      * - If user has neither: returns empty (no search access).
@@ -202,6 +207,9 @@ class User extends Authenticatable implements MustVerifyEmail {
         $packages = MasterData::where('type', 'PACKAGE')->orderBy('id')->get();
         if ($packages->isEmpty()) {
             return [];
+        }
+        if ($this->isAdmin()) {
+            return $packages->pluck('dataid')->values()->all();
         }
         // No admin package: if they have active online package, allow seeing all tiers; otherwise none.
         if (empty($this->package)) {

@@ -117,11 +117,11 @@ class HomeController extends Controller {
         $where = "`u`.`gender`='".$request->gender."'";
         $having = "";
 
-        // Restrict results to users in same or lower admin package tier (higher package can see lower).
+        // Restrict results by package tier (admin users can search all profiles without filter).
         $visiblePackageDataids = $loggedInUser->getVisiblePackageDataidsForSearch();
         if (empty($visiblePackageDataids)) {
             $where = $where . " and 1=0";
-        } else {
+        } elseif (!$loggedInUser->isAdmin()) {
             $quoted = array_map(function ($d) {
                 return "'" . addslashes($d) . "'";
             }, $visiblePackageDataids);
