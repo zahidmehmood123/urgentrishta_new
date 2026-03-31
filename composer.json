@@ -10,7 +10,7 @@
     "require": {
         "php": "^8.2",
         "guzzlehttp/guzzle": "^7.8",
-        "intervention/image": "^3.0",
+        "intervention/image": "2.7",
         "itsgoingd/clockwork": "^5.1",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.9",

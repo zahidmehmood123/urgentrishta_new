@@ -493,7 +493,7 @@ class AdminController extends Controller
     public function generateThumbnails()
     {
         $msg_array = array();
-        $publicPath = public_path('/users');
+        $publicPath = public_path(Profile::MEMBER_IMAGES_PATH);
         $images = Images::all();
         foreach ($images as $image) {
             if (empty($image->name)) {
@@ -554,7 +554,7 @@ class AdminController extends Controller
     public function generateBlurs()
     {
         $msg_array = array();
-        $publicPath = public_path('/users');
+        $publicPath = public_path(Profile::MEMBER_IMAGES_PATH);
         $images = Images::all();
         foreach ($images as $image) {
             if (empty($image->name)) {

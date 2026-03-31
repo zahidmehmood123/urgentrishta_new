@@ -24,7 +24,7 @@
         ($resultCount-(($currentPage-1)*$pageSize)>$pageSize ? ($currentPage*$pageSize) : $resultCount)
         :
         ($total-($currentPage*$pageSize)>$pageSize ? ($currentPage*$pageSize) : $total) }}
-    <span>@if (isset($resultCount)) from {{ $resultCount }} filtered members @endif</span>
+    <span>@if (isset($resultCount)) from {{ $resultCount }} filtered members2 @endif</span>
     out of {{ $total }} total members @endif</div>
 @if(!empty($members) && sizeof($members)>0)
 @foreach ($members as $member)

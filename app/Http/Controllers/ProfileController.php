@@ -11,6 +11,7 @@ use App\MasterData;
 use App\Images;
 use App\Filtered;
 use App\AllowedProfiles;
+use App\Profile;
 use App\Notifications\InterestAccepted;
 use App\Notifications\InterestDeclined;
 use App\Notifications\InterestSent;
@@ -18,7 +19,7 @@ use App\Notifications\UserFollowed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Auth;
@@ -122,9 +123,13 @@ class ProfileController extends Controller
                 $largeFiles = "";
                 $countInvalidFiles = 0;
                 $invalidFiles = "";
+                $countProcessingFailed = 0;
 
                 foreach ($images as $key => $image) {
                     $imageName = $image->getClientOriginalName();
+                    $name = null;
+                    $publicPath = null;
+                    $salt = null;
                     try {
                         $imageExtension = $image->getClientOriginalExtension();
                         $imageSize = $image->getSize();
@@ -142,77 +147,23 @@ class ProfileController extends Controller
                             continue;
                         }
 
-                        // move to /users
+                        // MEMBER_IMAGES_PATH → public/users
                         $name = time() . '_' . $id . $key . '.' . $imageExtension;
 
                         Log::info("Uploading image " . $imageName);
-                        $rootImgPath = '/users';
+                        $rootImgPath = Profile::MEMBER_IMAGES_PATH;
                         $path = $rootImgPath . '/' . $name;
                         $publicPath = public_path($rootImgPath);
                         $image->move($publicPath, $name);
 
-                        // generate blur and thumbnails
+                        $salt = random_int(111, 99999);
                         Log::info("Generating blur and thumbnails");
-                        $thumbnail = Image::make($publicPath . '/' . $name);
-                        $height = $thumbnail->height();
-                        $width = $thumbnail->width();
-
-                        $blur = Image::make($publicPath . '/' . $name);
-                        $blurAmt = 70;
-                        $salt = rand(111, 99999);
-
-                        if ($width > $height) {
-                            // blur image
-                            $blur->resize(210, null, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $blur->blur($blurAmt);
-                            $blurName = explode("_", $name);
-                            $blur->save($publicPath . '/' . $blurName[0] . $salt . $blurName[1]);
-
-                            // thumbnail 210
-                            $thumbnail->resize(210, null, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_" . $name);
-
-                            // thumbnail 100
-                            $thumbnail->resize(100, null, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_md_" . $name);
-
-                            // thumbnail 32
-                            $thumbnail->resize(32, null, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_sm_" . $name);
+                        $manager = $this->createImageManager();
+                        if ($manager) {
+                            $this->generateBlurAndThumbnails($manager, $publicPath, $name, $salt);
                         } else {
-                            // blur image
-                            $blur->resize(null, 210, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $blur->blur($blurAmt);
-                            $blurName = explode("_", $name);
-                            $blur->save($publicPath . '/' . $blurName[0] . $salt . $blurName[1]);
-
-                            // thumbnail 210
-                            $thumbnail->resize(null, 210, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_" . $name);
-
-                            // thumbnail 100
-                            $thumbnail->resize(null, 100, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_md_" . $name);
-
-                            // thumbnail 32
-                            $thumbnail->resize(null, 32, function ($constraint) {
-                                $constraint->aspectRatio();
-                            });
-                            $thumbnail->save($publicPath . "/thumbnail_sm_" . $name);
+                            Log::warning('GD and Imagick are both unavailable; using full-size copies for thumbnails/blur paths. Enable extension=gd in php.ini for proper resizing.');
+                            $this->copyDerivativesWithoutProcessing($publicPath, $name, $salt);
                         }
                         Log::info("Thumbnails generated");
 
@@ -225,19 +176,25 @@ class ProfileController extends Controller
                         $image->salt = $salt;
                         $image->visibility = 'Public';
                         $image->displaypic = 0;
+
                         $image->save();
                         Log::info("Saved");
                     } catch (\Exception $e) {
                         Log::error("Error processing " . $imageName . ": " . $e->getMessage());
+                        $countProcessingFailed++;
+                        if ($name !== null && $publicPath !== null) {
+                            $this->deleteUploadDerivatives($publicPath, $name, $salt);
+                        }
                     }
                 }
-                $totalUploaded = (sizeof($images) - $countLargeFiles - $countInvalidFiles);
+                $totalUploaded = (sizeof($images) - $countLargeFiles - $countInvalidFiles - $countProcessingFailed);
 
                 $message = ($totalUploaded > 0 ?
                     'success|You have successfully uploaded ' . $totalUploaded . ' image(s).' :
                     'warning|Images(s) could not be uploaded.') .
                     ($countLargeFiles > 0 ? ' Following files were discarded due to size restriction of 2 MB - ' . substr($largeFiles, 2) : '') .
                     ($countInvalidFiles > 0 ? ' Following files were discarded as they were not fully uploaded - ' . substr($invalidFiles, 2) : '') .
+                    ($countProcessingFailed > 0 ? ' ' . $countProcessingFailed . ' file(s) failed during processing—check laravel.log.' : '') .
                     ($totalUploaded > 0 ? ' Do not forget to update the visibility in the gallery.|5000' : '|5000');
                 Log::info("User (" . $dataid . ") uploaded " . $totalUploaded . " image(s). ");
                 User::retrieveUserObject($dataid, true);
@@ -282,7 +239,7 @@ class ProfileController extends Controller
                 $body = $body . '<div id="image_' . $image->dataid . '" class="block block--style-3 list z-depth-1-top" style="padding: 5px">' .
                     '<div class="block-image" style="display:inline">' .
                     '<span class="c-base-1 displaypic" style="border-radius: 5px; margin: 3px; padding: 3px; float: right; background-color: white" id="displaypic_' . $image->dataid . '" onclick="javascript:updateImage($(this), \'dp\', \'' . $image->dataid . '\');"><i class="fa fa-' . ($image->displaypic == 1 ? "user" : "user-times") . '"></i></span>' .
-                    '<img style="padding: 5px" src="/users/thumbnail_' . $image->name . '" />' .
+                    '<img style="padding: 5px" src="' . Profile::MEMBER_IMAGES_PATH . '/thumbnail_' . $image->name . '" />' .
                     '</div>' .
                     '<ul class="inline-links inline-links--style-3" style="padding: 10px">' .
                     '<li class="listing-hover">' .
@@ -328,7 +285,7 @@ class ProfileController extends Controller
                 if ($action == 'd') {
                     $name = $image->name;
                     Log::info("Deleting images, blurs and thumbnails from folder");
-                    $publicPath = public_path("/users") . "/";
+                    $publicPath = public_path(Profile::MEMBER_IMAGES_PATH) . "/";
                     $blurName = explode("_", $name);
                     File::delete(
                         $publicPath . $name,
@@ -724,6 +681,124 @@ class ProfileController extends Controller
                 'code' => '404',
                 'message' => 'Member was not found (id: ' . $dataid . ')'
             ];
+        }
+    }
+
+    /**
+     * Intervention Image driver: prefer Imagick when available, else GD.
+     */
+    private function createImageManager(): ?ImageManager
+    {
+        if (extension_loaded('imagick')) {
+            return new ImageManager(['driver' => 'imagick']);
+        }
+        if (extension_loaded('gd')) {
+            return new ImageManager(['driver' => 'gd']);
+        }
+
+        return null;
+    }
+
+//     private function createImageManager(): ?ImageManager
+// {
+//     if (extension_loaded('imagick')) {
+//         return new ImageManager('imagick');
+//     }
+
+//     if (extension_loaded('gd')) {
+//         return new ImageManager('gd');
+//     }
+
+//     return null;
+// }
+
+    private function generateBlurAndThumbnails(ImageManager $manager, string $publicPath, string $name, int $salt): void
+    {
+        $thumbnail = $manager->make($publicPath . '/' . $name);
+        $height = $thumbnail->height();
+        $width = $thumbnail->width();
+
+        $blur = $manager->make($publicPath . '/' . $name);
+        $blurAmt = 70;
+
+        if ($width > $height) {
+            $blur->resize(210, null, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $blur->blur($blurAmt);
+            $blurName = explode("_", $name);
+            $blur->save($publicPath . '/' . $blurName[0] . $salt . $blurName[1]);
+
+            $thumbnail->resize(210, null, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_" . $name);
+
+            $thumbnail->resize(100, null, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_md_" . $name);
+
+            $thumbnail->resize(32, null, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_sm_" . $name);
+        } else {
+            $blur->resize(null, 210, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $blur->blur($blurAmt);
+            $blurName = explode("_", $name);
+            $blur->save($publicPath . '/' . $blurName[0] . $salt . $blurName[1]);
+
+            $thumbnail->resize(null, 210, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_" . $name);
+
+            $thumbnail->resize(null, 100, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_md_" . $name);
+
+            $thumbnail->resize(null, 32, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+            $thumbnail->save($publicPath . "/thumbnail_sm_" . $name);
+        }
+    }
+
+    /**
+     * Last resort when neither GD nor Imagick is loaded: duplicate the original so expected paths exist.
+     */
+    private function copyDerivativesWithoutProcessing(string $publicPath, string $name, int $salt): void
+    {
+        $src = $publicPath . '/' . $name;
+        File::copy($src, $publicPath . '/thumbnail_' . $name);
+        File::copy($src, $publicPath . '/thumbnail_md_' . $name);
+        File::copy($src, $publicPath . '/thumbnail_sm_' . $name);
+        $blurName = explode("_", $name);
+        if (count($blurName) >= 2) {
+            File::copy($src, $publicPath . '/' . $blurName[0] . $salt . $blurName[1]);
+        }
+    }
+
+    private function deleteUploadDerivatives(string $publicPath, string $name, ?int $salt): void
+    {
+        $paths = [
+            $publicPath . '/' . $name,
+            $publicPath . '/thumbnail_' . $name,
+            $publicPath . '/thumbnail_md_' . $name,
+            $publicPath . '/thumbnail_sm_' . $name,
+        ];
+        $blurName = explode("_", $name);
+        if ($salt !== null && count($blurName) >= 2) {
+            $paths[] = $publicPath . '/' . $blurName[0] . $salt . $blurName[1];
+        }
+        foreach ($paths as $p) {
+            if (File::exists($p)) {
+                File::delete($p);
+            }
         }
     }
 

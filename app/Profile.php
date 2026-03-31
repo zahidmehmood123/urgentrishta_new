@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class Profile extends Model {
 
+    /**
+     * Public URL segment and filesystem folder for member photos (see public/users).
+     * Uploads must use this path so getProfileImage() / getLightGalleryImages() stay in sync.
+     */
+    public const MEMBER_IMAGES_PATH = '/users';
+
     protected $table="profile";
 
     protected $interestLists = null;
@@ -66,12 +72,12 @@ class Profile extends Model {
 
     public function getProfileImage($tiny = null) {
         if (!empty($this->displaypic))
-            return "/users/".($this->showBlur()?$this->getBlurName(explode("/",$this->displaypic)[2]):"thumbnail_".($tiny?"sm_":"").explode("/",$this->displaypic)[2]);
+            return self::MEMBER_IMAGES_PATH.'/'.($this->showBlur()?$this->getBlurName(explode("/",$this->displaypic)[2]):"thumbnail_".($tiny?"sm_":"").explode("/",$this->displaypic)[2]);
         else if (!empty($this->images)) {
             if (!is_array($this->images))
                 $this->images=explode(',', $this->images);
             if (!empty($this->images[0]))
-                return "/users/".($this->showBlur()?$this->getBlurName(explode("/",$this->images[0])[2]):"thumbnail_".($tiny?"sm_":"").explode("/",$this->images[0])[2]);
+                return self::MEMBER_IMAGES_PATH.'/'.($this->showBlur()?$this->getBlurName(explode("/",$this->images[0])[2]):"thumbnail_".($tiny?"sm_":"").explode("/",$this->images[0])[2]);
         } else return '/images/'.strtolower($this->gender?$this->gender:'male').'_large.jpg';
     }
 
@@ -84,9 +90,9 @@ class Profile extends Model {
 
             for ($i=0; $i<sizeof($images); $i++) {
                 $lightgallery[] = [
-                    "src" => "/users/".($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):explode("/",$images[$i])[2]),
-                    "thumb" => !empty($images[$i])?"/users/".($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):"thumbnail_".explode("/",$images[$i])[2]):"",
-                    "mobileSrc" => "/users/".($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):explode("/",$images[$i])[2])
+                    "src" => self::MEMBER_IMAGES_PATH.'/'.($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):explode("/",$images[$i])[2]),
+                    "thumb" => !empty($images[$i])?self::MEMBER_IMAGES_PATH.'/'.($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):"thumbnail_".explode("/",$images[$i])[2]):"",
+                    "mobileSrc" => self::MEMBER_IMAGES_PATH.'/'.($this->showBlur()?$this->getBlurName(explode("/",$images[$i])[2]):explode("/",$images[$i])[2])
                 ];
             }
         }
@@ -268,7 +274,7 @@ class Profile extends Model {
                 $subQuery .= " where (" . $where . ")";
             }
             $subQuery .= " order by " . $orderByClause;
-            $subQuery .= " limit " . $limitClause;
+            // $subQuery .= " limit " . $limitClause;
 
             // Main query: Join only the limited users with masterdata
             $query = "select `u`.*, CONCAT(`u`.`first_name`,' ',`u`.`last_name`) AS `name`,
@@ -323,7 +329,8 @@ class Profile extends Model {
                 left join `images` `i` on(`u`.`id` = `i`.`user_id`)
                 group by `u`.`id`
                 " . (empty($having) ? "" : " having " . $having) . "
-                order by " . $orderByClause;
+                order by " . $orderByClause . "
+                limit " . $limitClause;
         } else {
             // Fallback to original query structure for complex WHERE clauses
             $query = "select `u`.*, CONCAT(`u`.`first_name`,' ',`u`.`last_name`) AS `name`,

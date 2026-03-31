@@ -59,22 +59,11 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label font_light">WhatsApp/Mobile Number</label><br />
-                                        <div class="input-group mobile-input-group">
-                                            <div class="input-group-prepend mobile-country-prepend">
-                                                <select name="mobile_country_code" class="form-control form-control-sm selectpicker" data-live-search="true">
-                                                    <option value="92" @if (old('mobile_country_code', '92') == '92') selected="selected" @endif>+92 (Pakistan)</option>
-                                                    <option value="91" @if (old('mobile_country_code') == '91') selected="selected" @endif>+91 (India)</option>
-                                                    <option value="971" @if (old('mobile_country_code') == '971') selected="selected" @endif>+971 (UAE)</option>
-                                                    <option value="966" @if (old('mobile_country_code') == '966') selected="selected" @endif>+966 (Saudi Arabia)</option>
-                                                    <option value="44" @if (old('mobile_country_code') == '44') selected="selected" @endif>+44 (UK)</option>
-                                                    <option value="1" @if (old('mobile_country_code') == '1') selected="selected" @endif>+1 (USA/Canada)</option>
-                                                </select>
-                                            </div>
-                                            <input type="text" class="form-control form-control-sm mobile-number-input" name="mobile" required="required" minlength="7" pattern="[0-9]+" value="{{ old('mobile') }}" placeholder="3331234567" />
-                                        </div>
+                                        <input id="mobile_full" type="tel" class="form-control form-control-sm" required="required" value="{{ old('mobile_full') }}" />
+                                        <input type="hidden" name="mobile_country_code" value="{{ old('mobile_country_code', '92') }}">
+                                        <input type="hidden" name="mobile" value="{{ old('mobile') }}">
                                         <small id="mobile-help" class="form-text font_light">
-                                            Select your country code and enter a valid WhatsApp number without leading zero, spaces or dashes.
-                                            Example: Country code 92 and number 3331234567 will be saved as 923331234567.
+                                            Select your country and enter a valid WhatsApp number. It will be saved with the correct country code (e.g. +92 3331234567 → 923331234567).
                                         </small>
                                     </div>
                                 </div>
@@ -271,11 +260,18 @@
         </div>
     </div>
 </section>
+
+<!-- International Telephone Input for full country code list -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/css/intlTelInput.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/utils.js"></script>
+
 <script type="text/javascript">
     $(document).ready(function() {
+        var form = $("#register_form");
+        var button = $("#btnSubmit");
 
-        $("#register_form").on('submit', (e) => {
-            var button = $("#btnSubmit");
+        form.on('submit', function(e) {
             button.prop('disabled', true);
             var parent = button.parent();
             parent.html("<i class='fa fa-refresh fa-spin'></i> Processing..");
@@ -290,6 +286,25 @@
         $("#password1").on('input', function() {
             checkPassword();
         });
+
+        // Initialize intl-tel-input for full country code list
+        var input = document.querySelector("#mobile_full");
+        if (input && window.intlTelInput) {
+            var iti = window.intlTelInput(input, {
+                initialCountry: "pk",
+                separateDialCode: true,
+                nationalMode: true
+            });
+
+            form.on('submit', function() {
+                var countryData = iti.getSelectedCountryData();
+                var dialCode = countryData.dialCode || '';
+                var nationalNumber = input.value.replace(/\D+/g, '');
+
+                $('input[name="mobile_country_code"]').val(dialCode);
+                $('input[name="mobile"]').val(nationalNumber);
+            });
+        }
     });
 
     function checkPassword() {
