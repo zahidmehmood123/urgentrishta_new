@@ -1,7 +1,5 @@
 # --- Laravel Core ---
 /vendor/
-/.env
-/.env.*
 !.env.example
 /.phpunit.cache/
 /bootstrap/cache/*.php
@@ -54,7 +52,6 @@ composer.phar
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
 *.suo
 *.ntvs*
 *.njsproj
@@ -63,3 +60,4 @@ Thumbs.db
 
 # --- Local Analysis ---
 allfiles.txt
+config.bat

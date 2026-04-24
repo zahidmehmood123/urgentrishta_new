@@ -528,7 +528,9 @@ button:focus{
     margin-bottom: 0 !IMPORTANT;
 }
 }
-
+.personalised-btn{
+  pointer-events: none;
+}
 
 
 
@@ -564,17 +566,17 @@ button:focus{
         <span class="clearfix"></span>
 
         <div class="package-tabs buttonWrapper" role="tablist">
-            <button type="button" class="tab-btn active customBtn btnlight" data-tab="online" role="tab" aria-selected="true">
+            <!-- <button type="button" class="tab-btn active customBtn btnlight" data-tab="online" role="tab" aria-selected="true">
             <i class="fa-solid fa-globe"></i>
             Online Services
-            </button>
-            <button type="button" class="tab-btn customBtn btnlight" data-tab="premium" role="tab" aria-selected="false">
+            </button> -->
+            <button type="button" class="tab-btn customBtn btnlight mt-2 personalised-btn" data-tab="premium" role="tab" aria-selected="true">
             <i class="fa-solid fa-gem"></i>
             Personalised Service
             </button>
         </div>
 
-        <div id="tab-online" class="package-tab-panel active" role="tabpanel">
+        <div id="tab-online" class="package-tab-panel " role="tabpanel">
         <div class="package-section-online">
         <div class="row justify-content-center">
             <div class="col-12 text-center mb-3">
@@ -741,7 +743,7 @@ button:focus{
         </div>
         </div>
 
-        <div id="tab-premium" class="package-tab-panel" role="tabpanel">
+        <div id="tab-premium" class="package-tab-panel active" role="tabpanel">
         <div class="package-section-admin">
         <div class="row justify-content-center">
             <div class="col-12 text-center mb-3">
